@@ -1,0 +1,22 @@
+{
+  "EA07-102": [
+    {
+      "eventType": "Contract Terminated",
+      "statusTransition": "Contracted → Released",
+      "buyerName": "Zainab Mohamed Saadeldin Abdelaziz Alhaddad",
+      "buyerPhone": "01114163707",
+      "contractDate": "2024-12-01",
+      "terminationDate": "2026-12-01",
+      "originalUnitPriceEGP": 4360160,
+      "originalContractPriceEGP": 4360160,
+      "downPaymentPaidEGP": 654000,
+      "channel": "Agency",
+      "channelName": "Buildix",
+      "salesPerson": "Eslam Yahia",
+      "contractVersion": "V1.3",
+      "commissionStatus": "Paid",
+      "driveFolderUrl": "https://drive.google.com/drive/folders/1Xj5mNvF41KHCpkbt6QiQeV5D6ywY5ALQ",
+      "notes": "Original Dec 2024 sale contract (EGP 4,360,160; EGP 654,000 paid via Buildix / Eslam Yahia) was formally terminated and Unit EA07-102 returned to active inventory as Released (EGP 5,819,184 · 60% DP | 4 Yrs Plan | 1Yr Delivery)."
+    }
+  ]
+}
