@@ -17,6 +17,7 @@ import {
   FolderArchive,
 } from 'lucide-react';
 import { CurrencyCode, VerandaUnit, formatMoney } from '../data/verandaData';
+import initialReportsRaw from '../sos/data/initialReportsDataset.json';
 import {
   SELENA_BANK_OPTIONS,
   VerandaDocTemplateType,
@@ -1048,12 +1049,26 @@ export const VerandaResaleView: React.FC<{ currency: CurrencyCode }> = ({ curren
   );
 };
 
-/* ===================== 6. EXECUTIVE SALES REPORT & BROKERS REPORT ===================== */
+/* ===================== 6. EXECUTIVE SALES, BROKERS & LANDLORDS PROGRESS REPORTS ===================== */
+interface RawReportUnit {
+  u: string;
+  z?: string;
+  m?: string;
+  st?: string;
+  up?: number;
+  cp?: number;
+  ch?: string;
+  cn?: string;
+  sd?: string;
+  cl?: string;
+  dpPct?: number;
+}
+
 export const VerandaReportsView: React.FC<{
   units: VerandaUnit[];
   currency: CurrencyCode;
 }> = ({ units, currency }) => {
-  const [reportTab, setReportTab] = useState<'sales' | 'brokers'>('sales');
+  const [reportTab, setReportTab] = useState<'sales' | 'brokers' | 'landlords'>('sales');
   const byCourt: Record<string, { court: string; total: number; avail: number; hold: number; sold: number; valueEGP: number }> = {};
   for (const u of units) {
     const k = u.court || 'Court D';
@@ -1067,6 +1082,51 @@ export const VerandaReportsView: React.FC<{
   const courtRows = Object.values(byCourt).sort((a, b) => a.court.localeCompare(b.court));
   const totalVal = units.reduce((a, u) => a + u.finalPriceEGP, 0);
   const availVal = units.filter((u) => u.status === 'Available').reduce((a, u) => a + u.finalPriceEGP, 0);
+
+  // Real Landlord Progress metrics computed directly from SOS-main initialReportsDataset.json
+  const datasetUnits = ((initialReportsRaw as { units?: RawReportUnit[] }).units || []);
+  const landlordZones: Record<
+    string,
+    { zone: string; total: number; contracted: number; reserved: number; available: number; contractedEGP: number; availableEGP: number }
+  > = {};
+  let totalContractedCount = 0;
+  let totalContractedEGP = 0;
+  let totalAgencyDeals = 0;
+  let totalDirectDeals = 0;
+  const topAgencies: Record<string, { name: string; deals: number; volumeEGP: number }> = {};
+
+  for (const r of datasetUnits) {
+    const z = `Court ${r.z || 'D'}`;
+    if (!landlordZones[z]) {
+      landlordZones[z] = { zone: z, total: 0, contracted: 0, reserved: 0, available: 0, contractedEGP: 0, availableEGP: 0 };
+    }
+    const st = (r.st || '').toLowerCase();
+    const price = r.cp || r.up || 0;
+    landlordZones[z].total += 1;
+    if (st.includes('contract') || st.includes('sold')) {
+      landlordZones[z].contracted += 1;
+      landlordZones[z].contractedEGP += price;
+      totalContractedCount += 1;
+      totalContractedEGP += price;
+      if ((r.ch || '').toLowerCase().includes('agency') || (r.ch || '').toLowerCase().includes('broker')) {
+        totalAgencyDeals += 1;
+        const ag = (r.cn || 'Agency Partner').trim();
+        if (!topAgencies[ag]) topAgencies[ag] = { name: ag, deals: 0, volumeEGP: 0 };
+        topAgencies[ag].deals += 1;
+        topAgencies[ag].volumeEGP += price;
+      } else {
+        totalDirectDeals += 1;
+      }
+    } else if (st.includes('reserv') || st.includes('hold')) {
+      landlordZones[z].reserved += 1;
+    } else {
+      landlordZones[z].available += 1;
+      landlordZones[z].availableEGP += r.up || price;
+    }
+  }
+  const landlordZoneRows = Object.values(landlordZones).sort((a, b) => a.zone.localeCompare(b.zone));
+  const topAgencyRows = Object.values(topAgencies).sort((a, b) => b.volumeEGP - a.volumeEGP).slice(0, 8);
+  const overallProgressPct = datasetUnits.length ? Math.round((totalContractedCount / datasetUnits.length) * 100) : 0;
 
   const brokerReportRows = INITIAL_BROKERS.map((b) => {
     const avgDeal = 6850000;
@@ -1085,7 +1145,11 @@ export const VerandaReportsView: React.FC<{
             Commercial Intelligence · Al Selena Hotels &amp; Development
           </div>
           <h1 className="font-serif-coastal text-3xl font-semibold text-[#09172E] mt-0.5">
-            {reportTab === 'sales' ? 'Sales & Inventory Executive Report' : 'Brokers Performance & Commission Report'}
+            {reportTab === 'sales'
+              ? 'Sales & Inventory Executive Report'
+              : reportTab === 'brokers'
+              ? 'Brokers Performance & Commission Report'
+              : 'Landlords Progress & Revenue Report'}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start">
@@ -1108,6 +1172,15 @@ export const VerandaReportsView: React.FC<{
             >
               Brokers Report
             </button>
+            <button
+              type="button"
+              onClick={() => setReportTab('landlords')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                reportTab === 'landlords' ? 'bg-[#09172E] text-[#56CBE3]' : 'text-slate-600'
+              }`}
+            >
+              Landlords Progress
+            </button>
           </div>
           <button
             type="button"
@@ -1119,7 +1192,108 @@ export const VerandaReportsView: React.FC<{
         </div>
       </div>
 
-      {reportTab === 'sales' ? (
+      {reportTab === 'landlords' ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl bg-[#09172E] text-white p-5">
+              <div className="text-[10.5px] uppercase tracking-widest text-[#56CBE3] font-bold">Total Contracted Revenue</div>
+              <div className="font-mono-num text-2xl font-bold mt-1">{formatMoney(totalContractedEGP, currency)}</div>
+              <div className="text-xs text-slate-300 mt-1">{totalContractedCount.toLocaleString()} Contracted Units</div>
+            </div>
+            <div className="rounded-2xl bg-white border border-[#DCE5F2] p-5">
+              <div className="text-[10.5px] uppercase tracking-widest text-[#168DA8] font-bold">Project Sales Progress</div>
+              <div className="font-mono-num text-2xl font-bold text-[#09172E] mt-1">{overallProgressPct}%</div>
+              <div className="text-xs text-slate-500 mt-1">{totalContractedCount} of {datasetUnits.length} Tracked Units</div>
+            </div>
+            <div className="rounded-2xl bg-white border border-[#DCE5F2] p-5">
+              <div className="text-[10.5px] uppercase tracking-widest text-[#168DA8] font-bold">Agency vs. Direct Mix</div>
+              <div className="font-mono-num text-2xl font-bold text-[#1B3B6F] mt-1">
+                {totalContractedCount ? Math.round((totalAgencyDeals / totalContractedCount) * 100) : 0}% / {totalContractedCount ? Math.round((totalDirectDeals / totalContractedCount) * 100) : 0}%
+              </div>
+              <div className="text-xs text-slate-500 mt-1">{totalAgencyDeals} Agency · {totalDirectDeals} Direct</div>
+            </div>
+            <div className="rounded-2xl bg-white border border-[#DCE5F2] p-5">
+              <div className="text-[10.5px] uppercase tracking-widest text-[#168DA8] font-bold">Unsold Inventory Value</div>
+              <div className="font-mono-num text-xl font-bold text-emerald-700 mt-1">{formatMoney(availVal, currency)}</div>
+              <div className="text-xs text-slate-500 mt-1">Active Release Balance</div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-[#DCE5F2] overflow-hidden shadow-2xs">
+            <div className="px-5 py-3.5 bg-[#F7F9FC] border-b border-[#DCE5F2] text-xs font-bold uppercase tracking-wider text-[#1B3B6F]">
+              Landlord Progress by Enclave / Court (Live SOS Dataset)
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#09172E] text-white text-[11px] uppercase tracking-wider whitespace-nowrap">
+                    <th className="py-3 px-4">Enclave</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Contracted</th>
+                    <th className="py-3 px-4 text-right">Reserved</th>
+                    <th className="py-3 px-4 text-right">Available</th>
+                    <th className="py-3 px-4">Progress %</th>
+                    <th className="py-3 px-4 text-right">Contracted Revenue ({currency})</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAF0F7]">
+                  {landlordZoneRows.map((z) => {
+                    const pct = z.total ? Math.round((z.contracted / z.total) * 100) : 0;
+                    return (
+                      <tr key={z.zone} className="hover:bg-[#F7F9FC]">
+                        <td className="py-3 px-4 font-bold text-[#09172E]">{z.zone}</td>
+                        <td className="py-3 px-4 text-right font-mono-num">{z.total}</td>
+                        <td className="py-3 px-4 text-right font-mono-num font-bold text-emerald-700">{z.contracted}</td>
+                        <td className="py-3 px-4 text-right font-mono-num text-amber-600">{z.reserved}</td>
+                        <td className="py-3 px-4 text-right font-mono-num text-[#168DA8]">{z.available}</td>
+                        <td className="py-3 px-4 min-w-[140px]">
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-2 rounded-full bg-[#EAF0F7] overflow-hidden">
+                              <div className="h-full bg-[#168DA8] rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                            <span className="font-mono-num text-xs font-bold text-[#09172E] w-9 text-right">{pct}%</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-num font-bold text-[#09172E] whitespace-nowrap">
+                          {formatMoney(z.contractedEGP, currency)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-[#DCE5F2] overflow-hidden shadow-2xs">
+            <div className="px-5 py-3.5 bg-[#F7F9FC] border-b border-[#DCE5F2] text-xs font-bold uppercase tracking-wider text-[#1B3B6F]">
+              Top Contributing Brokerage Partners (Verified Contracted Sales)
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#09172E] text-white text-[11px] uppercase tracking-wider whitespace-nowrap">
+                    <th className="py-3 px-4">Agency / Channel Partner</th>
+                    <th className="py-3 px-4 text-right">Contracted Units</th>
+                    <th className="py-3 px-4 text-right">Contracted Sales Volume ({currency})</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAF0F7]">
+                  {topAgencyRows.map((a) => (
+                    <tr key={a.name} className="hover:bg-[#F7F9FC]">
+                      <td className="py-3 px-4 font-bold text-[#09172E]">{a.name}</td>
+                      <td className="py-3 px-4 text-right font-mono-num font-bold text-[#168DA8]">{a.deals}</td>
+                      <td className="py-3 px-4 text-right font-mono-num font-bold text-[#09172E] whitespace-nowrap">
+                        {formatMoney(a.volumeEGP, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      ) : reportTab === 'sales' ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="rounded-2xl bg-[#09172E] text-white p-5">
