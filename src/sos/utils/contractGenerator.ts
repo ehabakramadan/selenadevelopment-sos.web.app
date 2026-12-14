@@ -1,4 +1,5 @@
 import { FloorPlanSpec, PaymentItem, UnitDetails } from '../types/proposal';
+import { openHtmlInSameWindow } from '../../utils/sameWindowModal';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import {
@@ -2939,10 +2940,10 @@ export function openContract(
   mode: LetterheadOutputMode = 'pdf'
 ): boolean {
   const html = buildContractHtml(unit, buyers, opts, window.location.origin, mode);
-  const w = window.open('', '_blank');
-  if (!w) return false;
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  openHtmlInSameWindow(`Bilingual SPA — ${unit.unitCode}`, html, {
+    brandLabel: 'Veranda Sahl Hasheesh · Official SPA Contract',
+    accentColor: '#168DA8',
+    headerBg: '#1B3B6F',
+  });
   return true;
 }

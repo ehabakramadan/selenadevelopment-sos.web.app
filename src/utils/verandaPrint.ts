@@ -1,4 +1,5 @@
 import { CurrencyCode, VerandaMilestone, VerandaUnit, formatMoney } from '../data/verandaData';
+import { openHtmlInSameWindow } from './sameWindowModal';
 
 const esc = (s: string) =>
   String(s || '')
@@ -78,11 +79,12 @@ function footer(meta: string, pageLabel: string) {
 }
 
 function openWin(title: string, body: string) {
-  const win = window.open('', '_blank', 'width=980,height=860');
-  if (!win) { window.print(); return; }
-  win.document.open();
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8" /><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" /><style>${baseCss()}</style></head><body><div class="toolbar"><div style="font-weight:700;font-size:13px;">SELENA DEVELOPMENT · VERANDA SAHL HASHEESH — ${esc(title)}</div><button onclick="window.print()">Print / Save PDF</button></div>${body}</body></html>`);
-  win.document.close();
+  const html = `<!doctype html><html><head><meta charset="utf-8" /><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" /><style>${baseCss()}</style></head><body><div class="toolbar"><div style="font-weight:700;font-size:13px;">SELENA DEVELOPMENT · VERANDA SAHL HASHEESH — ${esc(title)}</div><button onclick="window.print()">Print / Save PDF</button></div>${body}</body></html>`;
+  openHtmlInSameWindow(title, html, {
+    brandLabel: 'Selena Development · Veranda Sahl Hasheesh',
+    accentColor: '#168DA8',
+    headerBg: '#1B3B6F',
+  });
 }
 
 export function openVerandaPlanPrint(params: {

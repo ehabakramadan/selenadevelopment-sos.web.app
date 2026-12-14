@@ -1,4 +1,5 @@
 import { CurrencyCode, VerandaUnit } from '../data/verandaData';
+import { openHtmlInSameWindow } from './sameWindowModal';
 import { buildPrimaryUnitDetails } from '../sos/data/resaleData';
 import type { MastersheetUnitMatch, PaymentPlanConfig, UnitDetails } from '../sos/types/proposal';
 import {
@@ -64,31 +65,11 @@ export function toSosUnitDetails(
  * with a floating print toolbar (hidden when printing to PDF).
  */
 export function openExactSosHtmlWindow(title: string, rawHtml: string) {
-  const win = window.open('', '_blank', 'width=1020,height=880');
-  if (!win) {
-    window.print();
-    return;
-  }
-
-  const toolbarHtml = `
-    <div id="sos-v2-print-bar" style="position:sticky;top:0;z-index:99999;background:#09172e;color:#fff;padding:11px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #168da8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-      <div style="font-weight:700;font-size:13px;letter-spacing:0.05em;">
-        SELENA DEVELOPMENT · EXACT SOS TEMPLATE — ${title.replace(/</g, '&lt;')}
-      </div>
-      <button onclick="window.print()" style="background:#168da8;color:#fff;border:0;padding:8px 18px;border-radius:8px;font-weight:700;font-size:12.5px;cursor:pointer;">
-        Print / Save Official PDF
-      </button>
-    </div>
-    <style>@media print { #sos-v2-print-bar { display: none !important; } }</style>
-  `;
-
-  const injected = rawHtml.includes('<body')
-    ? rawHtml.replace(/(<body[^>]*>)/i, `$1${toolbarHtml}`)
-    : `${toolbarHtml}${rawHtml}`;
-
-  win.document.open();
-  win.document.write(injected);
-  win.document.close();
+  openHtmlInSameWindow(title, rawHtml, {
+    brandLabel: 'Selena Development · Veranda Sahl Hasheesh',
+    accentColor: '#168DA8',
+    headerBg: '#1B3B6F',
+  });
 }
 
 export function openExactSosProposal(

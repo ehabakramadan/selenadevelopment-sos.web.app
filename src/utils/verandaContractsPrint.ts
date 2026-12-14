@@ -1,4 +1,5 @@
 import { CurrencyCode, VerandaUnit, buildVerandaSchedule, formatMoney } from '../data/verandaData';
+import { openHtmlInSameWindow } from './sameWindowModal';
 
 function esc(s: string): string {
   return String(s ?? '')
@@ -86,13 +87,7 @@ function baseContractCss(): string {
 }
 
 function openContractWindow(title: string, html: string) {
-  const win = window.open('', '_blank', 'width=980,height=860');
-  if (!win) {
-    window.print();
-    return;
-  }
-  win.document.open();
-  win.document.write(`<!doctype html>
+  const fullHtml = `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8" />
@@ -107,8 +102,12 @@ function openContractWindow(title: string, html: string) {
   </div>
   ${html}
 </body>
-</html>`);
-  win.document.close();
+</html>`;
+  openHtmlInSameWindow(title, fullHtml, {
+    brandLabel: 'Al Selena Hotels & Development · Veranda Sahl Hasheesh',
+    accentColor: '#168DA8',
+    headerBg: '#1B3B6F',
+  });
 }
 
 function letterheadHtml(origin: string, docTitle: string, refNo: string): string {

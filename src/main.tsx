@@ -2,6 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { installSameWindowLinkInterceptor } from './utils/sameWindowModal';
+
+installSameWindowLinkInterceptor({
+  brandLabel: 'Veranda Sahl Hasheesh · Document Viewer',
+  accentColor: '#0E8FA8',
+  headerBg: '#1D3E53',
+});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => {
