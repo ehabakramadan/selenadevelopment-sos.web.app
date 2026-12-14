@@ -779,8 +779,19 @@ export const VerandaOperationsHubView: React.FC<{
 }> = ({ units, selectedUnit, currency, onReleaseHold, onJumpToContracts }) => {
   const heldUnits = units.filter((u) => u.status === 'Hold');
   const [aspect, setAspect] = useState<'square' | 'story'>('square');
+  const [cardStyle, setCardStyle] = useState<'split' | 'glass' | 'gallery' | 'sunlit'>('split');
+  const [photoSrc, setPhotoSrc] = useState<string>('/assets/sahl-hasheesh-bay.jpg');
   const [copied, setCopied] = useState(false);
   const [submittedNote, setSubmittedNote] = useState<string | null>(null);
+
+  const verandaPhotos = [
+    { label: 'Sahl Hasheesh Bay', src: '/assets/sahl-hasheesh-bay.jpg' },
+    { label: 'Lagoon Pool', src: '/assets/presentation/veranda_pool.jpg' },
+    { label: 'Aerial Lagoons', src: '/assets/resale/aerial-lagoons.jpg' },
+    { label: 'Balcony Pool View', src: '/assets/resale/balcony-pool-view.jpg' },
+    { label: 'Pergola Courtyard', src: '/assets/resale/bougainvillea-pergola.jpg' },
+    { label: 'Veranda Arrival', src: '/assets/presentation/veranda_arrival.jpg' },
+  ];
 
   const caption = `✨ ${selectedUnit.unitNo} · Veranda Sahl Hasheesh (${selectedUnit.court})\n🏖️ ${selectedUnit.model} Model · ${selectedUnit.buaSqm} m² · ${selectedUnit.description}\n💎 Starting from ${formatMoney(selectedUnit.finalPriceEGP, currency)} · ${selectedUnit.downPaymentPct}% Down Payment\n📩 DM or WhatsApp Selena Development Sales Desk for private viewing.`;
 
@@ -788,6 +799,114 @@ export const VerandaOperationsHubView: React.FC<{
     navigator.clipboard?.writeText(caption);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const downloadVerandaCard = () => {
+    const isStory = aspect === 'story';
+    const W = 1080;
+    const H = isStory ? 1920 : 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const priceStr = formatMoney(selectedUnit.finalPriceEGP, currency);
+    const drawCover = (img: HTMLImageElement, dx: number, dy: number, dw: number, dh: number) => {
+      const ir = img.naturalWidth / Math.max(1, img.naturalHeight);
+      const dr = dw / Math.max(1, dh);
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (ir > dr) { sw = img.naturalHeight * dr; sx = (img.naturalWidth - sw) / 2; }
+      else { sh = img.naturalWidth / dr; sy = (img.naturalHeight - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    };
+
+    const render = (img: HTMLImageElement | null) => {
+      ctx.fillStyle = '#F7F3EB';
+      ctx.fillRect(0, 0, W, H);
+      if (cardStyle === 'split') {
+        const imgH = isStory ? Math.round(H * 0.6) : Math.round(H * 0.58);
+        if (img) drawCover(img, 0, 0, W, imgH);
+        ctx.fillStyle = '#0E7C94';
+        ctx.fillRect(0, imgH, W, 6);
+        const py = imgH + 68;
+        ctx.fillStyle = '#0F2C3D';
+        ctx.font = 'bold 54px -apple-system, sans-serif';
+        ctx.fillText('Veranda Sahl Hasheesh', 56, py);
+        ctx.fillStyle = '#476274';
+        ctx.font = '600 28px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.unitNo} · ${selectedUnit.court} · ${selectedUnit.model} · ${selectedUnit.buaSqm} m²`, 56, py + 48);
+        ctx.fillStyle = '#0E7C94';
+        ctx.font = 'bold 56px monospace';
+        ctx.fillText(priceStr, 56, py + 132);
+        ctx.fillStyle = '#476274';
+        ctx.font = '600 26px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.downPaymentPct}% Down · Delivery ${selectedUnit.deliveryDate} · selena-sos.web.app`, 56, H - 56);
+      } else if (cardStyle === 'gallery') {
+        ctx.fillStyle = '#FAF7F1';
+        ctx.fillRect(0, 0, W, H);
+        const imgH = isStory ? H - 520 : H - 410;
+        if (img) drawCover(img, 56, 110, W - 112, imgH);
+        ctx.fillStyle = '#0F2C3D';
+        ctx.font = 'bold 34px -apple-system, sans-serif';
+        ctx.fillText('VERANDA SAHL HASHEESH', 56, 76);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0E7C94';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText(selectedUnit.unitNo, W - 56, 76);
+        ctx.textAlign = 'left';
+        const cy = 110 + imgH + 74;
+        ctx.fillStyle = '#0F2C3D';
+        ctx.font = 'bold 52px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.model} · ${selectedUnit.buaSqm} m²`, 56, cy);
+        ctx.fillStyle = '#0E7C94';
+        ctx.font = 'bold 50px monospace';
+        ctx.fillText(priceStr, 56, cy + 72);
+      } else if (cardStyle === 'glass') {
+        if (img) drawCover(img, 0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,0.93)';
+        const ch = isStory ? 360 : 300;
+        const cy = H - ch - 44;
+        ctx.fillRect(44, cy, W - 88, ch);
+        ctx.fillStyle = '#0E7C94';
+        ctx.font = 'bold 24px -apple-system, sans-serif';
+        ctx.fillText(`VERANDA SAHL HASHEESH  ·  ${selectedUnit.unitNo}`, 80, cy + 56);
+        ctx.fillStyle = '#0F2C3D';
+        ctx.font = 'bold 52px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.court} · ${selectedUnit.model}`, 80, cy + 124);
+        ctx.fillStyle = '#0E7C94';
+        ctx.font = 'bold 52px monospace';
+        ctx.fillText(priceStr, 80, cy + 206);
+        ctx.fillStyle = '#476274';
+        ctx.font = '600 24px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.buaSqm} m² · ${selectedUnit.downPaymentPct}% Down · Delivery ${selectedUnit.deliveryDate}`, 80, cy + 258);
+      } else {
+        if (img) drawCover(img, 0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, Math.round(H * 0.65), 0, H);
+        grad.addColorStop(0, 'rgba(15,44,61,0)');
+        grad.addColorStop(1, 'rgba(15,44,61,0.84)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, Math.round(H * 0.65), W, H - Math.round(H * 0.65));
+        ctx.fillStyle = '#9CEBFF';
+        ctx.font = 'bold 24px -apple-system, sans-serif';
+        ctx.fillText(`VERANDA SAHL HASHEESH · ${selectedUnit.unitNo}`, 56, H - 200);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 58px -apple-system, sans-serif';
+        ctx.fillText(`${selectedUnit.model} · ${selectedUnit.buaSqm} m²`, 56, H - 130);
+        ctx.fillStyle = '#E2F6FA';
+        ctx.font = 'bold 42px monospace';
+        ctx.fillText(`${priceStr}  ·  ${selectedUnit.downPaymentPct}% Down`, 56, H - 64);
+      }
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `Veranda_${selectedUnit.unitNo}_${cardStyle}_${isStory ? '9x16' : '1x1'}.png`;
+      a.click();
+    };
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => render(img);
+    img.onerror = () => render(null);
+    img.src = photoSrc;
   };
 
   return (
@@ -878,10 +997,10 @@ export const VerandaOperationsHubView: React.FC<{
 
         {/* Social Media Studio */}
         <div className="lg:col-span-6 rounded-2xl bg-white border border-[#DCE5F2] p-5 space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#168DA8]" />
-              <h2 className="font-serif-coastal text-xl font-bold text-[#09172E]">Social Media Studio</h2>
+              <h2 className="font-serif-coastal text-xl font-bold text-[#09172E]">Social Media Studio · Unit Posts</h2>
             </div>
             <div className="inline-flex p-0.5 rounded-lg bg-[#F7F9FC] border border-[#DCE5F2]">
               {(['square', 'story'] as const).map((a) => (
@@ -899,35 +1018,178 @@ export const VerandaOperationsHubView: React.FC<{
             </div>
           </div>
 
-          <div
-            className={`mx-auto rounded-2xl overflow-hidden relative bg-[#09172E] text-white border border-[#168DA8]/40 shadow-lg ${
-              aspect === 'square' ? 'aspect-square max-w-[360px]' : 'aspect-[9/14] max-w-[280px]'
-            }`}
-          >
-            <img src="/assets/sahl-hasheesh-bay.jpg" alt="Veranda Promo" className="w-full h-full object-cover opacity-75" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09172E] via-[#09172E]/30 to-[#09172E]/50 p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="px-2.5 py-1 rounded-full bg-[#09172E]/80 border border-[#168DA8]/50 text-[#56CBE3] text-[10px] font-bold uppercase tracking-widest">
+          {/* Bright photo-visible layout selector */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {([
+                { id: 'split', label: 'Clean Split' },
+                { id: 'glass', label: 'Floating Glass' },
+                { id: 'gallery', label: 'Gallery Frame' },
+                { id: 'sunlit', label: 'Sunlit Minimal' },
+              ] as const).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setCardStyle(s.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
+                    cardStyle === s.id
+                      ? 'bg-[#0E7C94] text-white border-[#0E7C94]'
+                      : 'bg-[#F7F9FC] text-[#09172E] border-[#DCE5F2]'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={downloadVerandaCard}
+              className="px-3 py-1 rounded-lg bg-[#09172E] text-[#9CEBFF] text-[11px] font-bold cursor-pointer"
+            >
+              Download HD PNG
+            </button>
+          </div>
+
+          {/* Photo picker */}
+          <div className="grid grid-cols-6 gap-1.5">
+            {verandaPhotos.map((p) => (
+              <button
+                key={p.src}
+                type="button"
+                onClick={() => setPhotoSrc(p.src)}
+                title={p.label}
+                className={`rounded-lg overflow-hidden border-2 cursor-pointer ${
+                  photoSrc === p.src ? 'border-[#0E7C94] ring-2 ring-[#0E7C94]/25' : 'border-transparent'
+                }`}
+              >
+                <img src={p.src} alt={p.label} className="w-full h-10 object-cover" />
+              </button>
+            ))}
+          </div>
+
+          {/* 1. CLEAN SPLIT */}
+          {cardStyle === 'split' && (
+            <div
+              className={`mx-auto rounded-2xl overflow-hidden flex flex-col bg-[#F7F3EB] text-[#0F2C3D] border border-[#DFD6C7] shadow-lg ${
+                aspect === 'square' ? 'aspect-square max-w-[360px]' : 'aspect-[9/14] max-w-[270px]'
+              }`}
+            >
+              <div className="relative flex-[1.35] overflow-hidden">
+                <img src={photoSrc} alt="Veranda Promo" className="w-full h-full object-cover" />
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[#0F2C3D] text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
                   Veranda Sahl Hasheesh
                 </span>
-                <span className="font-mono-num text-[11px] font-bold text-white">{selectedUnit.unitNo}</span>
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#0F2C3D]/90 text-[#9CEBFF] font-mono-num text-[10px] font-bold">
+                  {selectedUnit.unitNo}
+                </span>
               </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.2em] text-[#56CBE3] font-bold">
-                  {selectedUnit.court} · {selectedUnit.model} Model
+              <div className="h-[3px] bg-[#0E7C94]" />
+              <div className="p-4 flex-1 flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#0E7C94]">
+                      {selectedUnit.court} · {selectedUnit.model} Model
+                    </div>
+                    <div className="font-serif-coastal text-lg font-bold leading-tight mt-0.5">
+                      Red Sea Riviera Living
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[8.5px] font-bold uppercase text-slate-500">Price</div>
+                    <div className="font-mono-num text-sm font-bold text-[#0E7C94]">
+                      {formatMoney(selectedUnit.finalPriceEGP, currency)}
+                    </div>
+                  </div>
                 </div>
-                <div className="font-serif-coastal text-2xl font-bold mt-1 leading-tight">
-                  Red Sea Riviera Living
-                </div>
-                <div className="mt-2 inline-block px-3 py-1.5 rounded-lg bg-[#168DA8] text-[#09172E] font-mono-num text-sm font-bold">
-                  {formatMoney(selectedUnit.finalPriceEGP, currency)}
-                </div>
-                <div className="text-[11px] text-slate-200 mt-1.5">
-                  {selectedUnit.buaSqm} m² · {selectedUnit.downPaymentPct}% Down · Delivery {selectedUnit.deliveryDate}
+                <div className="rounded-lg bg-white border border-[#E5DEC9] px-2.5 py-1.5 text-[10px] font-semibold text-[#0F2C3D] flex items-center justify-between">
+                  <span>{selectedUnit.buaSqm} m² · {selectedUnit.downPaymentPct}% Down</span>
+                  <span>Delivery {selectedUnit.deliveryDate}</span>
                 </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* 2. FLOATING GLASS */}
+          {cardStyle === 'glass' && (
+            <div
+              className={`mx-auto rounded-2xl overflow-hidden relative border border-[#DFD6C7] shadow-lg ${
+                aspect === 'square' ? 'aspect-square max-w-[360px]' : 'aspect-[9/14] max-w-[270px]'
+              }`}
+            >
+              <img src={photoSrc} alt="Veranda Promo" className="w-full h-full object-cover" />
+              <div className="absolute top-3 inset-x-3 rounded-xl bg-white/92 backdrop-blur-md px-3 py-1.5 flex items-center justify-between text-[#0F2C3D]">
+                <span className="text-[10px] font-bold uppercase tracking-wider">Veranda Sahl Hasheesh</span>
+                <span className="font-mono-num text-[10.5px] font-bold text-[#0E7C94]">{selectedUnit.unitNo}</span>
+              </div>
+              <div className="absolute bottom-3 inset-x-3 rounded-2xl bg-white/93 backdrop-blur-md p-3.5 text-[#0F2C3D] shadow-md">
+                <div className="text-[9.5px] uppercase tracking-wider text-[#0E7C94] font-bold">
+                  {selectedUnit.court} · {selectedUnit.model} Model
+                </div>
+                <div className="font-serif-coastal text-lg font-bold leading-tight mt-0.5">Red Sea Riviera Living</div>
+                <div className="mt-1.5 flex items-baseline justify-between">
+                  <span className="font-mono-num text-sm font-bold text-[#0E7C94]">
+                    {formatMoney(selectedUnit.finalPriceEGP, currency)}
+                  </span>
+                  <span className="text-[10px] text-slate-600 font-semibold">
+                    {selectedUnit.buaSqm} m² · {selectedUnit.downPaymentPct}% Down
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. GALLERY FRAME */}
+          {cardStyle === 'gallery' && (
+            <div
+              className={`mx-auto rounded-2xl p-3 bg-[#FAF7F1] text-[#0F2C3D] border border-[#DFD6C7] shadow-lg flex flex-col justify-between ${
+                aspect === 'square' ? 'aspect-square max-w-[360px]' : 'aspect-[9/14] max-w-[270px]'
+              }`}
+            >
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest">Veranda Sahl Hasheesh</span>
+                <span className="font-mono-num text-[10.5px] font-bold text-[#0E7C94]">{selectedUnit.unitNo}</span>
+              </div>
+              <div className="flex-1 rounded-xl overflow-hidden border border-[#E5DEC9]">
+                <img src={photoSrc} alt="Veranda Promo" className="w-full h-full object-cover" />
+              </div>
+              <div className="pt-2.5 flex items-end justify-between gap-2">
+                <div>
+                  <div className="text-[9.5px] font-bold uppercase text-[#0E7C94]">{selectedUnit.court} · {selectedUnit.model}</div>
+                  <div className="text-[11px] text-slate-600 font-medium">{selectedUnit.buaSqm} m² · {selectedUnit.downPaymentPct}% Down</div>
+                </div>
+                <div className="font-mono-num text-sm font-bold text-[#0F2C3D]">
+                  {formatMoney(selectedUnit.finalPriceEGP, currency)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 4. SUNLIT MINIMAL */}
+          {cardStyle === 'sunlit' && (
+            <div
+              className={`mx-auto rounded-2xl overflow-hidden relative text-white border border-[#DFD6C7] shadow-lg ${
+                aspect === 'square' ? 'aspect-square max-w-[360px]' : 'aspect-[9/14] max-w-[270px]'
+              }`}
+            >
+              <img src={photoSrc} alt="Veranda Promo" className="w-full h-full object-cover" />
+              <div className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#0F2C3D]/85 via-[#0F2C3D]/40 to-transparent" />
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/92 text-[#0F2C3D] text-[10px] font-bold uppercase tracking-wider">
+                Veranda · {selectedUnit.unitNo}
+              </span>
+              <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2">
+                <div>
+                  <div className="text-[9.5px] uppercase tracking-wider text-[#9CEBFF] font-bold">
+                    {selectedUnit.court} · {selectedUnit.model}
+                  </div>
+                  <div className="font-serif-coastal text-lg font-bold leading-tight">Red Sea Riviera Living</div>
+                  <div className="text-[10px] text-slate-100">{selectedUnit.buaSqm} m² · {selectedUnit.downPaymentPct}% Down</div>
+                </div>
+                <div className="px-2.5 py-1 rounded-lg bg-white text-[#0F2C3D] font-mono-num text-xs font-bold shrink-0">
+                  {formatMoney(selectedUnit.finalPriceEGP, currency)}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="rounded-xl bg-[#F7F9FC] border border-[#DCE5F2] p-3 text-xs text-slate-700 whitespace-pre-line font-medium">
             {caption}

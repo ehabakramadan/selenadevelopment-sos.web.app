@@ -113,46 +113,40 @@ export const CoastalDashboard: React.FC<CoastalDashboardProps> = ({
           <img
             src="/assets/aistudio/VERANDA_002_AERIAL.jpg"
             alt="Veranda Sahl Hasheesh Aerial Resort"
-            className={`w-full h-full object-cover ${isDark ? 'opacity-55' : 'opacity-35'}`}
+            className={`w-full h-full object-cover ${isDark ? 'opacity-60' : 'opacity-65'}`}
           />
           <div
             className={`absolute inset-0 ${
               isDark
-                ? 'bg-gradient-to-r from-[#09172E] via-[#09172E]/85 to-[#168DA8]/25'
-                : 'bg-gradient-to-r from-[#FAF6EE] via-[#FAF6EE]/92 to-[#E3F4F7]/65'
+                ? 'bg-gradient-to-r from-[#09172E]/85 via-[#09172E]/75 to-[#09172E]/55'
+                : 'bg-gradient-to-r from-[#FAF6EE]/85 via-[#FAF6EE]/75 to-[#E3F4F7]/55'
             }`}
           />
         </div>
 
         <div className="relative p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-8 space-y-4">
-            <div
-              className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold max-w-full ${
-                isDark
-                  ? 'bg-white/12 backdrop-blur-md border-[#56CBE3]/40 text-[#A5E5F5]'
-                  : 'bg-[#E3F4F7] border-[#B5E2EC] text-[#0C768C]'
-              }`}
-            >
-              <MapPin className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'}`} />
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0F2C3D] border border-[#56CBE3]/65 text-xs font-bold text-[#9CEBFF] max-w-full shadow-sm">
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-[#56CBE3]" />
               <span>Sahl Hasheesh Bay · Red Sea Riviera · Selena Development</span>
             </div>
 
             <h1
               className={`font-serif-coastal text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] ${
-                isDark ? 'text-white' : 'text-[#163547]'
+                isDark ? 'text-white' : 'text-[#0F2C3D]'
               }`}
             >
               Veranda Sahl Hasheesh
               <span
-                className={`block text-xl sm:text-2xl font-sans font-medium mt-2 ${
-                  isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'
+                className={`block text-xl sm:text-2xl font-sans font-semibold mt-2 ${
+                  isDark ? 'text-[#56CBE3]' : 'text-[#0B7187]'
                 }`}
               >
                 Full-Stack Sales &amp; Commercial Operating System
               </span>
             </h1>
 
-            <p className={`text-sm max-w-2xl leading-relaxed ${isDark ? 'text-slate-200' : 'text-[#3F5969]'}`}>
+            <p className={`text-sm font-medium max-w-2xl leading-relaxed ${isDark ? 'text-slate-100' : 'text-[#163547]'}`}>
               130,000 m² Mediterranean-inspired coastal sanctuary with cascading turquoise lagoons, private beach club, clock tower, and complete end-to-end commercial operations — from Live Mastersheet Inventory &amp; Resale to Bilingual SPA Contracts, CRM &amp; Approvals.
             </p>
 

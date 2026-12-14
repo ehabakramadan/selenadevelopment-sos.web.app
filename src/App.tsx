@@ -167,40 +167,8 @@ export default function App() {
               </div>
             </button>
 
-            {/* Sleek Executive Action Bar */}
+            {/* Sleek Executive Action Bar: Currency + Theme + Notifications (unit actions live in Hero Banner) */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => openExactSosDataSheet(selectedUnit, currency)}
-                className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                  isDark
-                    ? 'bg-white/8 hover:bg-white/15 border-white/12 text-slate-100'
-                    : 'bg-[#FAF6EE] hover:bg-[#EFE8DA] border-[#E7DFD1] text-[#1D3E53]'
-                }`}
-                title="Print 1-Page Official Unit Data Sheet"
-              >
-                <FileSpreadsheet className={`w-3.5 h-3.5 ${isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'}`} /> Data Sheet
-              </button>
-              <button
-                type="button"
-                onClick={() => setPlanUnit(selectedUnit)}
-                className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                  isDark
-                    ? 'bg-white/8 hover:bg-white/15 border-white/12 text-slate-100'
-                    : 'bg-[#FAF6EE] hover:bg-[#EFE8DA] border-[#E7DFD1] text-[#1D3E53]'
-                }`}
-              >
-                <Calculator className={`w-3.5 h-3.5 ${isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'}`} /> Payment Plan
-              </button>
-              <button
-                type="button"
-                onClick={() => setProposalUnit(selectedUnit)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#0E8FA8] to-[#18A5BF] hover:from-[#0C7A90] hover:to-[#0E8FA8] text-white text-xs font-bold cursor-pointer shadow-sm transition-all"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span className="whitespace-nowrap">Proposal · {selectedUnit.unitNo}</span>
-              </button>
-
               <div
                 className={`inline-flex p-0.5 rounded-lg border ${
                   isDark ? 'bg-white/10 border-white/15' : 'bg-[#F3EDE0] border-[#E7DFD1]'
