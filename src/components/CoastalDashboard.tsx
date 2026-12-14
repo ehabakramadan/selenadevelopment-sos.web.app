@@ -2,10 +2,12 @@ import React, { useMemo } from 'react';
 import {
   ArrowUpRight,
   Building2,
+  Briefcase,
   Calculator,
   Compass,
   FileSignature,
   FileText,
+  Images,
   Layers,
   MapPin,
   ShieldCheck,
@@ -215,32 +217,165 @@ export const CoastalDashboard: React.FC<CoastalDashboardProps> = ({
         </div>
       </section>
 
-      {/* QUICK OPERATIONAL COMMAND SHORTCUTS */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-        {[
-          { nav: 'contracts' as VerandaNav, label: 'Bilingual SPA', sub: 'Legal Drafting', icon: FileSignature },
-          { nav: 'crm' as VerandaNav, label: 'Customer CRM', sub: 'KYC & Pipeline', icon: Users },
-          { nav: 'roi' as VerandaNav, label: 'Red Sea ROI', sub: 'USD Yield Study', icon: TrendingUp },
-          { nav: 'masterplan' as VerandaNav, label: 'Master Plans', sub: 'Full-Res 01–29', icon: Compass },
-          { nav: 'floorplans' as VerandaNav, label: 'Floor & Roofs', sub: 'All 12 Plates', icon: Layers },
-          { nav: 'reports' as VerandaNav, label: 'Exec Reports', sub: 'Court & Model', icon: BarChart3 },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.nav}
-              type="button"
-              onClick={() => onNavigate(item.nav)}
-              className="group rounded-2xl bg-white border border-[#DCE5F2] hover:border-[#168DA8] p-4 text-left shadow-2xs hover:shadow-md transition-all cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-[#F7F9FC] group-hover:bg-[#168DA8] text-[#1B3B6F] group-hover:text-white flex items-center justify-center transition-colors">
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="text-sm font-bold text-[#09172E] mt-3">{item.label}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">{item.sub}</div>
-            </button>
-          );
-        })}
+      {/* KPI SUMMARY STRIP — MATCHING SOBHA REALTY LAYOUT */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('inventory')}
+          className="text-left rounded-2xl bg-white border border-[#DCE5F2] hover:border-[#0E8FA8] p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all cursor-pointer"
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Now</div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono-num text-2xl sm:text-3xl font-bold text-[#0E8FA8]">{stats.availCount}</span>
+            <span className="text-xs text-slate-500">of {stats.total} units</span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500">Ready for immediate reservation</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('ops')}
+          className="text-left rounded-2xl bg-white border border-[#DCE5F2] hover:border-amber-500 p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all cursor-pointer"
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Locks (Hold)</div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono-num text-2xl sm:text-3xl font-bold text-amber-600">{stats.heldCount}</span>
+            <span className="text-xs text-slate-500">24h atomic hold</span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500">Zero double-booking protection</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenPlan(selectedUnit)}
+          className="text-left rounded-2xl bg-white border border-[#DCE5F2] hover:border-[#0E8FA8] p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all cursor-pointer"
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Starting From</div>
+          <div className="mt-1.5 font-mono-num text-2xl sm:text-3xl font-bold text-[#09172E]">
+            {formatCompactMoney(stats.minAvail, currency)}
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500">15% Down · Up to 6 Years</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('contracts')}
+          className="text-left rounded-2xl bg-white border border-[#DCE5F2] hover:border-[#0E8FA8] p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all cursor-pointer"
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Portfolio Value</div>
+          <div className="mt-1.5 font-mono-num text-2xl sm:text-3xl font-bold text-[#1B3B6F]">
+            {formatCompactMoney(stats.totalVal, currency)}
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500">
+            Live Mastersheet · {pendingApprovalsCount} Pending Ops
+          </div>
+        </button>
+      </div>
+
+      {/* SALES COMMAND SUITE — MATCHING SOBHA REALTY 5-COLUMN GRID */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-serif-coastal text-2xl font-semibold text-[#09172E]">
+            Sales Command Suite
+          </h2>
+          <span className="text-xs text-slate-500 font-medium">
+            All SOS modules · 100% Selena Development native
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {[
+            {
+              title: 'Live Inventory & Locks',
+              desc: `${stats.availCount} Available · ${stats.total} Total Veranda Units`,
+              icon: Building2,
+              accent: 'bg-[#09172E] text-[#56CBE3]',
+              onClick: () => onNavigate('inventory'),
+            },
+            {
+              title: 'Official Unit Proposal',
+              desc: `Branded PDF for ${selectedUnit.unitNo}`,
+              icon: FileText,
+              accent: 'bg-[#0E8FA8]/15 text-[#0E8FA8]',
+              onClick: () => onOpenProposal(selectedUnit),
+            },
+            {
+              title: 'Payment Schedule',
+              desc: 'Customize DP, Cash & Print Plan',
+              icon: Calculator,
+              accent: 'bg-emerald-50 text-emerald-800',
+              onClick: () => onOpenPlan(selectedUnit),
+            },
+            {
+              title: 'Bilingual SPA & Contracts',
+              desc: 'EN/AR Legal Drafting & Approvals',
+              icon: FileSignature,
+              accent: 'bg-sky-50 text-sky-900',
+              onClick: () => onNavigate('contracts'),
+            },
+            {
+              title: 'Master Plans (01–29)',
+              desc: 'Resort Map, Courts & Lagoon Pin',
+              icon: Compass,
+              accent: 'bg-cyan-50 text-cyan-900',
+              onClick: () => onNavigate('masterplan'),
+            },
+            {
+              title: 'Floor & Roof Plans',
+              desc: 'All 12 Plates & Residence Layouts',
+              icon: Layers,
+              accent: 'bg-amber-50 text-amber-900',
+              onClick: () => onNavigate('floorplans'),
+            },
+            {
+              title: 'Red Sea ROI & Yield',
+              desc: 'USD Short-Term & Annual Yield Study',
+              icon: TrendingUp,
+              accent: 'bg-indigo-50 text-indigo-900',
+              onClick: () => onNavigate('roi'),
+            },
+            {
+              title: 'Visual Gallery & Specs',
+              desc: 'Resort Photography & Finishing',
+              icon: Images,
+              accent: 'bg-rose-50 text-rose-900',
+              onClick: () => onNavigate('gallery'),
+            },
+            {
+              title: 'Customer CRM & KYC',
+              desc: 'Client Dossiers, Deals & Pipeline',
+              icon: Users,
+              accent: 'bg-teal-50 text-teal-900',
+              onClick: () => onNavigate('crm'),
+            },
+            {
+              title: 'Brokers & Exec Reports',
+              desc: 'Commission Matrix & Court Analytics',
+              icon: Briefcase,
+              accent: 'bg-slate-100 text-slate-900',
+              onClick: () => onNavigate('reports'),
+            },
+          ].map((act) => {
+            const Icon = act.icon;
+            return (
+              <button
+                key={act.title}
+                type="button"
+                onClick={act.onClick}
+                className="group text-left rounded-2xl bg-white hover:bg-[#FAFBFD] border border-[#DCE5F2] hover:border-[#0E8FA8] p-4 transition-all shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${act.accent}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-[#09172E] group-hover:text-[#0E8FA8] transition-colors">
+                    {act.title}
+                  </div>
+                  <div className="text-[11.5px] text-slate-500 mt-0.5 leading-snug">{act.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ARCHITECTURAL COLLECTIONS (ALEXANDRA, ISABELLA, DANIELA, SOPHIA) */}
