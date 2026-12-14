@@ -75,21 +75,23 @@ export function openExactSosHtmlWindow(title: string, rawHtml: string) {
 export function openExactSosProposal(
   unit: VerandaUnit,
   currency: CurrencyCode,
-  mode: LetterheadOutputMode = 'pdf'
+  mode: LetterheadOutputMode = 'pdf',
+  planOverrides: Partial<PaymentPlanConfig> = {}
 ) {
-  const u = toSosUnitDetails(unit);
+  const u = toSosUnitDetails(unit, planOverrides);
   const html = buildProposalPreviewHtml(currency, u, window.location.origin, mode, 0);
-  openExactSosHtmlWindow(`Unit Proposal (4 Pages) — ${unit.unitNo}`, html);
+  openExactSosHtmlWindow(`Unit Proposal — ${unit.unitNo}`, html);
 }
 
 export function openExactSosDataSheet(
   unit: VerandaUnit,
   currency: CurrencyCode,
-  mode: LetterheadOutputMode = 'pdf'
+  mode: LetterheadOutputMode = 'pdf',
+  planOverrides: Partial<PaymentPlanConfig> = {}
 ) {
-  const u = toSosUnitDetails(unit);
+  const u = toSosUnitDetails(unit, planOverrides);
   const html = buildUnitSpecSheetPreviewHtml(currency, u, window.location.origin, mode);
-  openExactSosHtmlWindow(`Unit Data Sheet (1 Page) — ${unit.unitNo}`, html);
+  openExactSosHtmlWindow(`Unit Data Sheet — ${unit.unitNo}`, html);
 }
 
 export function openExactSosPaymentPlan(
@@ -150,54 +152,87 @@ export interface ExactDocumentFormInput {
   currency: CurrencyCode;
   bankId: 'kfh-escrow' | 'cib';
   buyerName: string;
+  buyerNameAr?: string;
   nationality: string;
+  nationalityAr?: string;
+  idType?: 'National ID' | 'Passport';
   idNumber: string;
+  idIssueDate?: string;
+  idExpiryDate?: string;
   email: string;
   phone: string;
   address: string;
+  addressAr?: string;
   coBuyerName?: string;
+  coBuyerNameAr?: string;
+  coBuyerNationality?: string;
+  coBuyerIdNumber?: string;
+  contractDate?: string;
+  deliveryMonths?: number;
+  outputMode?: LetterheadOutputMode;
   reservationDepositEGP: number;
   downPaymentPct: number;
   years: number;
   discountPct: number;
   paymentPurpose?: string;
+  planOverrides?: Partial<PaymentPlanConfig>;
 }
 
 export function openExactSosOperationalDocument(input: ExactDocumentFormInput) {
   const origin = window.location.origin;
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = input.contractDate || new Date().toISOString().slice(0, 10);
   const todayDmy = new Date().toLocaleDateString('en-GB');
-  const u = toSosUnitDetails(input.unit, {
+  const effectiveOverrides: Partial<PaymentPlanConfig> = {
     downPaymentPercent: input.downPaymentPct,
     installmentYears: input.years,
     discountPercent: input.discountPct,
-  });
+    ...(input.planOverrides || {}),
+  };
+  const u = toSosUnitDetails(input.unit, effectiveOverrides);
+  const outMode: LetterheadOutputMode =
+    input.docType === 'SPA'
+      ? input.outputMode || 'pdf'
+      : input.outputMode === 'paper'
+      ? 'paper'
+      : 'pdf';
 
   if (input.docType === 'SPA') {
     const buyer: ContractBuyer = {
       nameEn: input.buyerName,
-      nameAr: input.buyerName,
+      nameAr: input.buyerNameAr?.trim() || input.buyerName,
       nationalityEn: input.nationality,
-      nationalityAr: input.nationality,
-      idType: /^\d{14}$/.test(input.idNumber.replace(/\D/g, '')) ? 'National ID' : 'Passport',
+      nationalityAr: input.nationalityAr?.trim() || input.nationality,
+      idType:
+        input.idType ||
+        (/^\d{14}$/.test(input.idNumber.replace(/\D/g, '')) ? 'National ID' : 'Passport'),
       idNumber: input.idNumber,
-      issueDate: '',
-      expiryDate: '',
+      issueDate: input.idIssueDate || '',
+      expiryDate: input.idExpiryDate || '',
       addressEn: input.address,
-      addressAr: input.address,
+      addressAr: input.addressAr?.trim() || input.address,
       phone: input.phone,
       email: input.email,
     };
     const buyers: ContractBuyer[] = [buyer];
     if (input.coBuyerName) {
-      buyers.push({ ...buyer, nameEn: input.coBuyerName, nameAr: input.coBuyerName });
+      buyers.push({
+        ...buyer,
+        nameEn: input.coBuyerName,
+        nameAr: input.coBuyerNameAr?.trim() || input.coBuyerName,
+        nationalityEn: input.coBuyerNationality?.trim() || input.nationality,
+        nationalityAr: input.coBuyerNationality?.trim() || input.nationality,
+        idNumber: input.coBuyerIdNumber?.trim() || '',
+      });
     }
     const opts: ContractOptions = {
       contractDate: todayIso,
-      deliveryMonths: 30,
-      paidEGP: Math.round(u.finalPriceEGP * (input.downPaymentPct / 100)),
+      deliveryMonths: input.deliveryMonths ?? 30,
+      paidEGP:
+        u.paymentMode === 'cash'
+          ? u.finalPriceEGP
+          : u.downPaymentEGP || Math.round(u.finalPriceEGP * ((u.downPaymentPercent || input.downPaymentPct) / 100)),
     };
-    const html = buildContractHtml(u, buyers, opts, origin, 'pdf');
+    const html = buildContractHtml(u, buyers, opts, origin, outMode);
     openExactSosHtmlWindow(`Veranda Sales Contract (SPA) — ${u.unitNo}`, html);
     return;
   }

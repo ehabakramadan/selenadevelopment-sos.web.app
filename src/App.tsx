@@ -22,6 +22,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { CurrencyCode, FX_RATES, INITIAL_VERANDA_UNITS, VerandaUnit } from './data/verandaData';
+import type { PaymentPlanConfig } from './sos/types/proposal';
 import { CoastalDashboard, VerandaNav } from './components/CoastalDashboard';
 import { VerandaInventory } from './components/VerandaInventory';
 import {
@@ -47,7 +48,6 @@ import {
   VerandaOperationsHubView,
   VerandaReportsView,
 } from './components/VerandaOperations';
-import { openExactSosDataSheet } from './utils/sosExactTemplates';
 
 const NAV_ITEMS: Array<{
   id: VerandaNav;
@@ -74,6 +74,7 @@ export default function App() {
   const [currency, setCurrency] = useState<CurrencyCode>('EGP');
   const [units, setUnits] = useState<VerandaUnit[]>(INITIAL_VERANDA_UNITS);
   const [selectedUnit, setSelectedUnit] = useState<VerandaUnit>(INITIAL_VERANDA_UNITS[0]);
+  const [planOverrides, setPlanOverrides] = useState<Partial<PaymentPlanConfig>>({});
   const [modelFilter, setModelFilter] = useState('ALL');
   const [planUnit, setPlanUnit] = useState<VerandaUnit | null>(null);
   const [proposalUnit, setProposalUnit] = useState<VerandaUnit | null>(null);
@@ -134,36 +135,25 @@ export default function App() {
       >
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6">
           <div className="min-h-16 py-2 flex flex-wrap items-center justify-between gap-y-2 gap-x-3">
-            {/* Refined Selena Brand Lockup */}
+            {/* Refined Selena Brand Lockup (Pure Typographic Wordmark) */}
             <button
               type="button"
               onClick={() => navigate('dashboard')}
-              className="flex items-center gap-2.5 sm:gap-3.5 text-left cursor-pointer min-w-0"
+              className="text-left cursor-pointer min-w-0 py-0.5"
             >
               <div
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${
-                  isDark
-                    ? 'bg-gradient-to-br from-[#56CBE3] via-[#168DA8] to-[#1B3B6F] border border-white/20'
-                    : 'bg-gradient-to-br from-[#22B2CC] to-[#0E8FA8] border border-[#0E8FA8]/20'
+                className={`font-serif-coastal text-lg sm:text-[22px] font-semibold tracking-[0.12em] sm:tracking-[0.16em] leading-none truncate ${
+                  isDark ? 'text-white' : 'text-[#1D3E53]'
                 }`}
               >
-                <span className="font-serif-coastal text-lg sm:text-xl font-bold text-white tracking-tight">S</span>
+                SELENA <span className={isDark ? 'text-[#56CBE3] font-normal' : 'text-[#0E8FA8] font-normal'}>DEVELOPMENT</span>
               </div>
-              <div className="min-w-0">
-                <div
-                  className={`font-serif-coastal text-base sm:text-xl font-semibold tracking-[0.12em] sm:tracking-[0.16em] leading-none truncate ${
-                    isDark ? 'text-white' : 'text-[#1D3E53]'
-                  }`}
-                >
-                  SELENA <span className={isDark ? 'text-[#56CBE3] font-normal' : 'text-[#0E8FA8] font-normal'}>DEVELOPMENT</span>
-                </div>
-                <div
-                  className={`text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] mt-1 truncate ${
-                    isDark ? 'text-slate-400' : 'text-slate-500'
-                  }`}
-                >
-                  Veranda Sahl Hasheesh · Red Sea Riviera
-                </div>
+              <div
+                className={`text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] mt-1 truncate ${
+                  isDark ? 'text-slate-400' : 'text-slate-500'
+                }`}
+              >
+                Veranda Sahl Hasheesh · Red Sea Riviera
               </div>
             </button>
 
@@ -346,6 +336,8 @@ export default function App() {
             selectedUnit={selectedUnit}
             currency={currency}
             contracts={contracts}
+            planOverrides={planOverrides}
+            onUpdatePlanOverrides={setPlanOverrides}
             onAddContract={(rec) => setContracts((prev) => [rec, ...prev])}
             onUpdateStatus={(id, status) =>
               setContracts((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)))
@@ -379,8 +371,20 @@ export default function App() {
         <strong className="text-[#233D72]">Veranda Sahl Hasheesh · Selena Development S.A.E.</strong> · Full-Width Sales Operating System V2 · www.selenadevelopment.com
       </footer>
 
-      <VerandaPlanModal unit={planUnit} currency={currency} onClose={() => setPlanUnit(null)} />
-      <VerandaProposalModal unit={proposalUnit} currency={currency} onClose={() => setProposalUnit(null)} />
+      <VerandaPlanModal
+        unit={planUnit}
+        currency={currency}
+        planOverrides={planOverrides}
+        onUpdatePlanOverrides={setPlanOverrides}
+        onClose={() => setPlanUnit(null)}
+      />
+      <VerandaProposalModal
+        unit={proposalUnit}
+        currency={currency}
+        planOverrides={planOverrides}
+        onUpdatePlanOverrides={setPlanOverrides}
+        onClose={() => setProposalUnit(null)}
+      />
     </div>
   );
 }

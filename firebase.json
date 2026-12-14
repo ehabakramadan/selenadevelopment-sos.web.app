@@ -1,12 +1,22 @@
 {
   "hosting": {
-    "site": "selena-sos",
+    "site": "selenadevelopment",
     "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "**/*.mp4"
+      "**/*.mp4",
+      "**/*.pdf",
+      "assets/presentation/**",
+      "assets/valleys/**",
+      "assets/aistudio/1_*.png",
+      "assets/aistudio/2_*.png",
+      "assets/aistudio/3_*.png",
+      "assets/aistudio/4_*.png",
+      "assets/aistudio/5_*.png",
+      "assets/aistudio/6_*.png",
+      "assets/aistudio/7_*.png"
     ],
     "rewrites": [{ "source": "**", "destination": "/index.html" }]
   }

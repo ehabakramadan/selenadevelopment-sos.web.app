@@ -25,7 +25,11 @@ import {
 import {
   openExactSosOperationalDocument,
   openExactSosPartnerAgreement,
+  toSosUnitDetails,
 } from '../utils/sosExactTemplates';
+import type { PaymentPlanConfig } from '../sos/types/proposal';
+import type { LetterheadOutputMode } from '../sos/utils/letterhead';
+import { PaymentPlanCustomizer } from './PaymentPlanCustomizer';
 
 export interface ContractRecord {
   id: string;
@@ -166,20 +170,43 @@ export const VerandaContractsView: React.FC<{
   selectedUnit: VerandaUnit;
   currency: CurrencyCode;
   contracts: ContractRecord[];
+  planOverrides: Partial<PaymentPlanConfig>;
+  onUpdatePlanOverrides: (next: Partial<PaymentPlanConfig>) => void;
   onAddContract: (rec: ContractRecord) => void;
   onUpdateStatus: (id: string, status: ContractRecord['status']) => void;
-}> = ({ units, selectedUnit, currency, contracts, onAddContract, onUpdateStatus }) => {
+}> = ({
+  units,
+  selectedUnit,
+  currency,
+  contracts,
+  planOverrides,
+  onUpdatePlanOverrides,
+  onAddContract,
+  onUpdateStatus,
+}) => {
   const [docType, setDocType] = useState<VerandaDocTemplateType>('SPA');
   const [bankId, setBankId] = useState<'kfh-escrow' | 'cib'>('kfh-escrow');
+  const [outputMode, setOutputMode] = useState<LetterheadOutputMode>('pdf');
   const [paymentPurpose, setPaymentPurpose] = useState('Contract Down Payment');
   const [unitNo, setUnitNo] = useState(selectedUnit.unitNo);
   const [buyerName, setBuyerName] = useState('Dr. Karim El-Sayed');
+  const [buyerNameAr, setBuyerNameAr] = useState('');
   const [nationality, setNationality] = useState('Egyptian');
+  const [nationalityAr, setNationalityAr] = useState('مصري');
+  const [idType, setIdType] = useState<'National ID' | 'Passport'>('National ID');
   const [idNumber, setIdNumber] = useState('28604120102938');
+  const [idIssueDate, setIdIssueDate] = useState('');
+  const [idExpiryDate, setIdExpiryDate] = useState('');
   const [email, setEmail] = useState('k.elsayed@cairoclinic.eg');
   const [phone, setPhone] = useState('+20 100 542 8810');
   const [address, setAddress] = useState('18 El-Thawra St., Heliopolis, Cairo, Egypt');
+  const [addressAr, setAddressAr] = useState('');
   const [coBuyerName, setCoBuyerName] = useState('');
+  const [coBuyerNameAr, setCoBuyerNameAr] = useState('');
+  const [coBuyerNationality, setCoBuyerNationality] = useState('');
+  const [coBuyerIdNumber, setCoBuyerIdNumber] = useState('');
+  const [contractDate, setContractDate] = useState(new Date().toISOString().slice(0, 10));
+  const [deliveryMonths, setDeliveryMonths] = useState(30);
   const [downPaymentPct, setDownPaymentPct] = useState(15);
   const [years, setYears] = useState(6);
   const [discountPct, setDiscountPct] = useState(0);
@@ -216,17 +243,30 @@ export const VerandaContractsView: React.FC<{
       currency,
       bankId,
       buyerName,
+      buyerNameAr,
       nationality,
+      nationalityAr,
+      idType,
       idNumber,
+      idIssueDate,
+      idExpiryDate,
       email,
       phone,
       address,
+      addressAr,
       coBuyerName: coBuyerName.trim() || undefined,
+      coBuyerNameAr: coBuyerNameAr.trim() || undefined,
+      coBuyerNationality: coBuyerNationality.trim() || undefined,
+      coBuyerIdNumber: coBuyerIdNumber.trim() || undefined,
+      contractDate,
+      deliveryMonths,
+      outputMode: docType === 'SPA' ? outputMode : outputMode === 'paper' ? 'paper' : 'pdf',
       reservationDepositEGP: depositEGP,
       downPaymentPct,
       years,
       discountPct,
       paymentPurpose,
+      planOverrides,
     });
   };
 
@@ -331,7 +371,7 @@ export const VerandaContractsView: React.FC<{
               </select>
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Buyer Full Legal Name</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Buyer Full Name (English)</label>
               <input
                 required
                 value={buyerName}
@@ -340,22 +380,91 @@ export const VerandaContractsView: React.FC<{
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nationality</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Buyer Full Name (Arabic)</label>
               <input
-                required
-                value={nationality}
-                onChange={(e) => setNationality(e.target.value)}
+                dir="rtl"
+                value={buyerNameAr}
+                onChange={(e) => setBuyerNameAr(e.target.value)}
+                placeholder="الاسم الكامل للمشتري بالعربية"
                 className="mt-1 w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Passport / National ID</label>
-              <input
-                required
-                value={idNumber}
-                onChange={(e) => setIdNumber(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm font-mono-num"
-              />
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nationality (EN / AR)</label>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <input
+                  required
+                  value={nationality}
+                  onChange={(e) => setNationality(e.target.value)}
+                  placeholder="Egyptian"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
+                />
+                <input
+                  dir="rtl"
+                  value={nationalityAr}
+                  onChange={(e) => setNationalityAr(e.target.value)}
+                  placeholder="مصري"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">ID Type &amp; Number</label>
+              <div className="grid grid-cols-5 gap-2 mt-1">
+                <select
+                  value={idType}
+                  onChange={(e) => setIdType(e.target.value as 'National ID' | 'Passport')}
+                  className="col-span-2 px-2 py-2 rounded-xl border border-[#DCE5F2] bg-[#F7F9FC] text-xs font-bold"
+                >
+                  <option value="National ID">National ID</option>
+                  <option value="Passport">Passport</option>
+                </select>
+                <input
+                  required
+                  value={idNumber}
+                  onChange={(e) => setIdNumber(e.target.value)}
+                  className="col-span-3 px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm font-mono-num"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">ID Issue / Expiry Date</label>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <input
+                  type="date"
+                  value={idIssueDate}
+                  onChange={(e) => setIdIssueDate(e.target.value)}
+                  title="Issue Date"
+                  className="w-full px-2.5 py-2 rounded-xl border border-[#DCE5F2] text-xs"
+                />
+                <input
+                  type="date"
+                  value={idExpiryDate}
+                  onChange={(e) => setIdExpiryDate(e.target.value)}
+                  title="Expiry Date"
+                  className="w-full px-2.5 py-2 rounded-xl border border-[#DCE5F2] text-xs"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Contract Date &amp; Delivery (Months)</label>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <input
+                  type="date"
+                  value={contractDate}
+                  onChange={(e) => setContractDate(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-xl border border-[#DCE5F2] text-xs"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={deliveryMonths}
+                  onChange={(e) => setDeliveryMonths(Number(e.target.value) || 0)}
+                  placeholder="30 months"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm font-mono-num"
+                />
+              </div>
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mobile / WhatsApp</label>
@@ -377,22 +486,97 @@ export const VerandaContractsView: React.FC<{
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Residential Address / Co-Buyer (Optional)</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Residential Address (EN / AR)</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
                 <input
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Buyer Legal Address"
+                  placeholder="Buyer Legal Address (English)"
                   className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
                 />
                 <input
-                  value={coBuyerName}
-                  onChange={(e) => setCoBuyerName(e.target.value)}
-                  placeholder="Co-Buyer Name (if applicable)"
+                  dir="rtl"
+                  value={addressAr}
+                  onChange={(e) => setAddressAr(e.target.value)}
+                  placeholder="العنوان القانوني للمشتري بالعربية"
                   className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
                 />
               </div>
             </div>
+            <div className="sm:col-span-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Co-Buyer Details (Optional)</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+                <input
+                  value={coBuyerName}
+                  onChange={(e) => setCoBuyerName(e.target.value)}
+                  placeholder="Co-Buyer Full Name (English)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
+                />
+                <input
+                  dir="rtl"
+                  value={coBuyerNameAr}
+                  onChange={(e) => setCoBuyerNameAr(e.target.value)}
+                  placeholder="اسم الشريك بالعربية"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
+                />
+                <input
+                  value={coBuyerNationality}
+                  onChange={(e) => setCoBuyerNationality(e.target.value)}
+                  placeholder="Co-Buyer Nationality"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm"
+                />
+                <input
+                  value={coBuyerIdNumber}
+                  onChange={(e) => setCoBuyerIdNumber(e.target.value)}
+                  placeholder="Co-Buyer National ID / Passport"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DCE5F2] text-sm font-mono-num"
+                />
+              </div>
+            </div>
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Document Print Format</span>
+              <div className="inline-flex p-0.5 rounded-lg bg-[#F7F9FC] border border-[#DCE5F2]">
+                {(
+                  docType === 'SPA'
+                    ? [
+                        { id: 'pdf' as const, label: 'Branded' },
+                        { id: 'paper' as const, label: 'Plain' },
+                        { id: 'customer' as const, label: 'Customer Copy' },
+                      ]
+                    : [
+                        { id: 'pdf' as const, label: 'Branded' },
+                        { id: 'paper' as const, label: 'Plain' },
+                      ]
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setOutputMode(m.id)}
+                    className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                      (docType !== 'SPA' && outputMode === 'customer' ? 'pdf' : outputMode) === m.id
+                        ? 'bg-[#09172E] text-[#56CBE3]'
+                        : 'text-slate-600 hover:text-[#09172E]'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Full SOS AI Payment Plan Customizer (Cash, Discount %/EGP, Down Payment %/EGP, Annual Payments, Frequency, Years) */}
+          <div className="pt-2 border-t border-[#EAF0F7]">
+            <PaymentPlanCustomizer
+              unit={toSosUnitDetails(unit, {
+                downPaymentPercent: downPaymentPct,
+                installmentYears: years,
+                discountPercent: discountPct,
+                ...planOverrides,
+              })}
+              planOverrides={planOverrides}
+              onUpdatePlanOverrides={onUpdatePlanOverrides}
+            />
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[#EAF0F7]">

@@ -101,147 +101,115 @@ export const CoastalDashboard: React.FC<CoastalDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* WARM SUNLIT IVORY (LIGHT) / ABYSSAL NAVY (DARK) HERO BANNER */}
-      <section
-        className={`relative rounded-3xl overflow-hidden shadow-lg border transition-colors duration-200 ${
-          isDark
-            ? 'bg-[#09172E] text-white border-[#1B3B6F]'
-            : 'bg-[#FAF6EE] text-[#163547] border-[#E7DFD1]'
-        }`}
-      >
+      {/* RICH FULL-COLOR COASTAL HERO BANNER — COMPACT HEIGHT MATCHING JAR REALTY */}
+      <section className="relative rounded-3xl overflow-hidden shadow-lg border border-[#56CBE3]/25 bg-[#09172E] text-white">
         <div className="absolute inset-0">
           <img
             src="/assets/aistudio/VERANDA_002_AERIAL.jpg"
             alt="Veranda Sahl Hasheesh Aerial Resort"
-            className={`w-full h-full object-cover ${isDark ? 'opacity-60' : 'opacity-65'}`}
+            className="w-full h-full object-cover opacity-100"
           />
-          <div
-            className={`absolute inset-0 ${
-              isDark
-                ? 'bg-gradient-to-r from-[#09172E]/85 via-[#09172E]/75 to-[#09172E]/55'
-                : 'bg-gradient-to-r from-[#FAF6EE]/85 via-[#FAF6EE]/75 to-[#E3F4F7]/55'
-            }`}
-          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09172E]/82 via-[#09172E]/45 to-[#09172E]/12" />
         </div>
 
-        <div className="relative p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0F2C3D] border border-[#56CBE3]/65 text-xs font-bold text-[#9CEBFF] max-w-full shadow-sm">
+        <div className="relative p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#09172E]/85 backdrop-blur-sm border border-[#56CBE3]/65 text-[11px] font-bold uppercase tracking-widest text-[#9CEBFF] max-w-full shadow-sm">
               <MapPin className="w-3.5 h-3.5 shrink-0 text-[#56CBE3]" />
               <span>Sahl Hasheesh Bay · Red Sea Riviera · Selena Development</span>
             </div>
 
-            <h1
-              className={`font-serif-coastal text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] ${
-                isDark ? 'text-white' : 'text-[#0F2C3D]'
-              }`}
-            >
+            <h1 className="font-serif-coastal text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-white drop-shadow-sm">
               Veranda Sahl Hasheesh
-              <span
-                className={`block text-xl sm:text-2xl font-sans font-semibold mt-2 ${
-                  isDark ? 'text-[#56CBE3]' : 'text-[#0B7187]'
-                }`}
-              >
+              <span className="block text-lg sm:text-2xl font-sans font-semibold mt-1.5 text-[#56CBE3]">
                 Full-Stack Sales &amp; Commercial Operating System
               </span>
             </h1>
 
-            <p className={`text-sm font-medium max-w-2xl leading-relaxed ${isDark ? 'text-slate-100' : 'text-[#163547]'}`}>
-              130,000 m² Mediterranean-inspired coastal sanctuary with cascading turquoise lagoons, private beach club, clock tower, and complete end-to-end commercial operations — from Live Mastersheet Inventory &amp; Resale to Bilingual SPA Contracts, CRM &amp; Approvals.
+            <p className="text-sm font-medium max-w-xl leading-relaxed text-slate-100 drop-shadow-xs">
+              130,000 m² Mediterranean-inspired coastal sanctuary with cascading turquoise lagoons, private beach club, clock tower, and complete end-to-end commercial operations.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('inventory')}
-                className="px-4 py-2.5 rounded-xl bg-[#0E8FA8] hover:bg-[#0C7A90] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm bg-[#0E8FA8] hover:bg-[#0C7A90] text-white"
               >
-                <Building2 className="w-4 h-4" />
-                <span>Live Inventory ({stats.availCount} Available)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('contracts')}
-                className={`px-4 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs ${
-                  isDark
-                    ? 'bg-white text-[#09172E] border-white hover:bg-[#F7F9FC]'
-                    : 'bg-white text-[#1D3E53] hover:bg-[#FAF6EE] border-[#D8CEBC]'
-                }`}
-              >
-                <FileSignature className="w-4 h-4 text-[#0E8FA8]" />
-                <span>Draft Bilingual SPA</span>
+                <span>Live Inventory</span>
+                <ArrowUpRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onOpenProposal(selectedUnit)}
-                className={`px-4 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  isDark
-                    ? 'bg-white/12 hover:bg-white/20 border-white/20 text-white'
-                    : 'bg-white/85 hover:bg-white border-[#CBE6EC] text-[#1D3E53]'
-                }`}
+                className="px-4 py-2.5 rounded-xl border font-semibold text-xs sm:text-sm transition-colors cursor-pointer bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border-white/25"
               >
-                <FileText className={`w-4 h-4 ${isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'}`} />
-                <span>Proposal · {selectedUnit.unitNo}</span>
+                Unit Proposal
               </button>
               <button
                 type="button"
                 onClick={() => onOpenPlan(selectedUnit)}
-                className={`px-4 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  isDark
-                    ? 'bg-white/12 hover:bg-white/20 border-white/20 text-white'
-                    : 'bg-white/85 hover:bg-white border-[#CBE6EC] text-[#1D3E53]'
-                }`}
+                className="px-4 py-2.5 rounded-xl border font-semibold text-xs sm:text-sm transition-colors cursor-pointer bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border-white/25"
               >
-                <Calculator className={`w-4 h-4 ${isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'}`} />
-                <span>Payment Schedule</span>
+                Payment Schedule
               </button>
             </div>
           </div>
 
-          {/* Right Frosted Executive KPI Dock */}
-          <div className="lg:col-span-4 grid grid-cols-2 gap-3">
+          {/* Active Featured Unit Glass Card (Unified Sobha Realty Pattern) */}
+          <div
+            className={`backdrop-blur-md border rounded-2xl p-4 sm:p-5 min-w-[270px] max-w-sm shrink-0 ${
+              isDark
+                ? 'bg-white/10 border-white/15 text-white'
+                : 'bg-white/90 border-[#CBE6EC] text-[#163547] shadow-sm'
+            }`}
+          >
             <div
-              className={`rounded-2xl backdrop-blur-md border p-4 shadow-2xs ${
-                isDark ? 'bg-white/12 border-white/18 text-white' : 'bg-white/88 border-[#E7DFD1] text-[#163547]'
+              className={`flex items-center justify-between text-[11px] uppercase tracking-widest font-semibold ${
+                isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'
               }`}
             >
-              <div className={`text-[10px] uppercase tracking-widest font-bold ${isDark ? 'text-[#A5E5F5]' : 'text-[#0E8FA8]'}`}>
-                Total Inventory
-              </div>
-              <div className="font-mono-num text-2xl font-bold mt-1">{stats.total}</div>
-              <div className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-200' : 'text-[#516B7A]'}`}>
-                {stats.availCount} Avail · {stats.heldCount} Hold
-              </div>
+              <span>Active Featured Unit</span>
+              <span
+                className={`px-2 py-0.5 rounded-full border text-[10px] ${
+                  isDark
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}
+              >
+                {selectedUnit.status}
+              </span>
+            </div>
+            <div className="mt-2 flex items-baseline justify-between gap-3">
+              <span
+                className={`font-mono-num text-xl font-bold whitespace-nowrap ${
+                  isDark ? 'text-white' : 'text-[#163547]'
+                }`}
+              >
+                {selectedUnit.unitNo}
+              </span>
+              <span
+                className={`font-mono-num text-base font-bold whitespace-nowrap ${
+                  isDark ? 'text-[#56CBE3]' : 'text-[#0E8FA8]'
+                }`}
+              >
+                {formatMoney(selectedUnit.finalPriceEGP, currency)}
+              </span>
+            </div>
+            <div className={`mt-1 text-xs ${isDark ? 'text-slate-300' : 'text-[#4A6475]'}`}>
+              {selectedUnit.court} · {selectedUnit.model} · {selectedUnit.buaSqm} m²
             </div>
             <div
-              className={`rounded-2xl backdrop-blur-md border p-4 shadow-2xs ${
-                isDark ? 'bg-white/12 border-white/18 text-white' : 'bg-white/88 border-[#E7DFD1] text-[#163547]'
+              className={`mt-3 pt-3 border-t flex items-center justify-between text-[11px] ${
+                isDark ? 'border-white/10 text-slate-300' : 'border-[#E7DFD1] text-[#516B7A]'
               }`}
             >
-              <div className={`text-[10px] uppercase tracking-widest font-bold ${isDark ? 'text-[#A5E5F5]' : 'text-[#0E8FA8]'}`}>
-                Starting From
-              </div>
-              <div className="font-mono-num text-xl font-bold mt-1">{formatCompactMoney(stats.minAvail, currency)}</div>
-              <div className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-200' : 'text-[#516B7A]'}`}>15% Down · 6 Yrs</div>
-            </div>
-            <div
-              className={`rounded-2xl backdrop-blur-md border p-4 shadow-2xs ${
-                isDark ? 'bg-white/12 border-white/18 text-white' : 'bg-white/88 border-[#E7DFD1] text-[#163547]'
-              }`}
-            >
-              <div className={`text-[10px] uppercase tracking-widest font-bold ${isDark ? 'text-[#A5E5F5]' : 'text-[#0E8FA8]'}`}>
-                Gross Value
-              </div>
-              <div className="font-mono-num text-xl font-bold mt-1">{formatCompactMoney(stats.totalVal, currency)}</div>
-              <div className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-200' : 'text-[#516B7A]'}`}>Live Mastersheet</div>
-            </div>
-            <div
-              onClick={() => onNavigate('contracts')}
-              className="rounded-2xl bg-[#0E8FA8] text-white border border-[#0C7A90] p-4 cursor-pointer hover:bg-[#0C7A90] transition-colors shadow-sm"
-            >
-              <div className="text-[10px] uppercase tracking-widest text-[#D6F4FC] font-bold">Pending Ops</div>
-              <div className="font-mono-num text-2xl font-bold mt-1">{pendingApprovalsCount}</div>
-              <div className="text-[11px] text-[#E6F8FC] mt-0.5">Approvals &amp; Holds →</div>
+              <span>
+                Plan: <strong className={isDark ? 'text-white' : 'text-[#163547]'}>15% DP · 6 Yrs</strong>
+              </span>
+              <span>
+                Delivery: <strong className={isDark ? 'text-white' : 'text-[#163547]'}>{selectedUnit.deliveryDate}</strong>
+              </span>
             </div>
           </div>
         </div>

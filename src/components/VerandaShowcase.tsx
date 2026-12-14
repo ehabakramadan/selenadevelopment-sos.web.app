@@ -436,7 +436,7 @@ export const VerandaSpecsView: React.FC = () => {
             onClick={() => openExactSosFinishingSpecs(tier === 'villas' ? 'villas' : 'apartments')}
             className="px-3.5 py-2 rounded-xl bg-[#168DA8] hover:bg-[#1486a3] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" /> Exact SOS Specs PDF
+            <Printer className="w-3.5 h-3.5" /> Print / Save Specs PDF
           </button>
         </div>
       </div>
