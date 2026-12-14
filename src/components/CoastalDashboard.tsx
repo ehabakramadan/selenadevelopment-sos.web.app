@@ -114,7 +114,7 @@ export const CoastalDashboard: React.FC<CoastalDashboardProps> = ({
           <div className="absolute inset-0 bg-gradient-to-r from-[#09172E]/82 via-[#09172E]/45 to-[#09172E]/12" />
         </div>
 
-        <div className="relative p-6 sm:p-8 min-h-[296px] sm:min-h-[320px] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="relative p-6 sm:p-8 min-h-[268px] sm:min-h-[284px] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#09172E]/85 backdrop-blur-sm border border-[#56CBE3]/65 text-[11px] font-bold uppercase tracking-widest text-[#9CEBFF] max-w-full shadow-sm">
               <MapPin className="w-3.5 h-3.5 shrink-0 text-[#56CBE3]" />
@@ -128,8 +128,8 @@ export const CoastalDashboard: React.FC<CoastalDashboardProps> = ({
               </span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] font-medium max-w-xl leading-relaxed text-slate-100 drop-shadow-xs">
-              130,000 m² Mediterranean-inspired coastal sanctuary with cascading turquoise lagoons, private beach club, clock tower, and complete end-to-end commercial operations.
+            <p className="text-sm font-medium max-w-2xl leading-relaxed text-slate-100 drop-shadow-xs line-clamp-2">
+              130,000 m² Mediterranean coastal sanctuary with cascading turquoise lagoons, private beach club, clock tower, and end-to-end commercial operations.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
